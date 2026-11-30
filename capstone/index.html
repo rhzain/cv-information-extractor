@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Information Extractor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="max-w-5xl mx-auto px-4 py-6 flex items-center gap-4">
+      <div class="header-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7 text-white">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-2xl font-bold text-white tracking-tight">CV Information Extractor</h1>
+        <p class="text-blue-100 text-sm mt-0.5">Extract structured data from any CV — runs entirely in your browser</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 space-y-6">
+
+    <!-- Input Card -->
+    <section class="app-card">
+      <div class="card-header">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <h2 class="card-title">CV Input</h2>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- Sample CV Banner -->
+        <div class="sample-banner">
+          <div class="flex items-start gap-3">
+            <span class="sample-badge">SAMPLE</span>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-amber-800">Try the example CV</p>
+              <p class="text-xs text-amber-700 mt-0.5">Load a pre-built sample CV to see the extractor in action — clearly marked as an example.</p>
+            </div>
+            <button id="btn-load-sample" class="btn-sample flex-shrink-0">
+              Load Example
+            </button>
+          </div>
+        </div>
+
+        <!-- Textarea -->
+        <div>
+          <label class="input-label" for="cv-text">Paste CV Text</label>
+          <textarea
+            id="cv-text"
+            rows="12"
+            class="cv-textarea"
+            placeholder="Paste the full text of a CV here, or upload a .txt file below…"
+          ></textarea>
+        </div>
+
+        <!-- File Upload -->
+        <div>
+          <label class="input-label" for="cv-file">Or Upload a .txt File</label>
+          <div class="upload-zone" id="upload-zone">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-slate-400 mx-auto mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p class="text-sm text-slate-500">Drag & drop a <strong>.txt</strong> file here, or</p>
+            <label for="cv-file" class="file-label-btn">Browse File</label>
+            <input type="file" id="cv-file" accept=".txt" class="hidden" />
+            <p id="file-name" class="text-xs text-slate-400 mt-1 hidden"></p>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap gap-3">
+          <button id="btn-extract" class="btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Extract Information
+          </button>
+          <button id="btn-clear" class="btn-secondary">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Clear
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section (hidden until extraction) -->
+    <section id="results-section" class="hidden space-y-6">
+
+      <!-- Summary Table Card -->
+      <div class="app-card">
+        <div class="card-header">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          <h2 class="card-title">Extracted Information</h2>
+          <span id="sample-indicator" class="ml-auto sample-result-badge hidden">SAMPLE DATA</span>
+        </div>
+        <div class="p-6 overflow-x-auto">
+          <table class="result-table w-full">
+            <thead>
+              <tr>
+                <th class="result-th" style="width:200px">Field</th>
+                <th class="result-th">Value</th>
+              </tr>
+            </thead>
+            <tbody id="result-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- JSON Card -->
+      <div class="app-card">
+        <div class="card-header">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <h2 class="card-title">JSON Output</h2>
+          <div class="ml-auto flex gap-2">
+            <button id="btn-copy-json" class="btn-icon-action">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy JSON
+            </button>
+            <button id="btn-download-json" class="btn-icon-action">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download JSON
+            </button>
+          </div>
+        </div>
+        <div class="p-6">
+          <pre id="json-output" class="json-block"></pre>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Footer note -->
+    <p class="text-center text-xs text-slate-400 pb-4">
+      All processing happens locally in your browser. No data is sent to any server.
+    </p>
+
+  </main>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="toast-msg">Copied!</span>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
